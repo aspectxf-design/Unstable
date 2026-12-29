@@ -7,6 +7,8 @@ public final class Missions {
     public record Mission(int tab, int num, String title, String info) {}
 
     public static final List<Mission> ALL = List.of(
+        new Mission(4, 997, "Mode FPS", "Moins de chunks actifs autour des bots et pas de promenades. Activé au chargement du monde."),
+        new Mission(4, 998, "Réglages normaux", "Remet les réglages habituels de Vexbot."),
         new Mission(1, 995, "Épisode 18 · La ville corrompue", "Parrot : le casse raté, les mines de Reddoons, LuigiToan et l'évasion. D'après le wiki fan."),
         new Mission(0, 101, "Wemmbu 1. L'évasion", "Tu joues Wemmbu. Lieu : Spawn. Adversaires : Bandit_1, Bandit_2, Bandit_3, ClownPierce."),
         new Mission(0, 102, "Wemmbu 2. L'arbre de Mane", "Tu joues Wemmbu. Lieu : La Mafia. Adversaires : ManePear."),

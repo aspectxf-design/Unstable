@@ -5,10 +5,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Écran principal : onglets à gauche, liste au centre, fiche à droite. Tout se touche au doigt. */
 public class StoryScreen extends Screen {
-    private static final String[] TABS = {"Campagnes", "Épisodes", "Duels", "Carte"};
+    private static final String[] TABS = {"Campagnes", "Épisodes", "Duels", "Carte", "Perfs"};
     private static int tab = 0;
     private static int page = 0;
     private static Missions.Mission selected;
@@ -20,7 +22,7 @@ public class StoryScreen extends Screen {
     private int left() { return Math.max(4, width / 2 - 210); }
     private int panelWidth() { return Math.min(420, width - 8); }
     private int listWidth() { return (panelWidth() - 90) / 2; }
-    private int rows() { return Math.max(3, (height - 90) / 22); }
+    private int rows() { return Math.max(6, (height - 70) / 22); }
 
     @Override
     protected void init() {
@@ -36,8 +38,8 @@ public class StoryScreen extends Screen {
             b.active = tab != i;
             addRenderableWidget(b);
         }
-        button("Archives", x + 4, 30 + 4 * 22, 76, () -> command("story archives"));
-        button("Arrêter", x + 4, 30 + 5 * 22, 76, () -> send(999));
+        button("Archives", x + 4, 30 + 5 * 22, 76, () -> command("story archives"));
+        button("Arrêter", x + 4, 30 + 6 * 22, 76, () -> send(999));
 
         List<Missions.Mission> list = Missions.ALL.stream().filter(m -> m.tab() == tab).toList();
         int pages = Math.max(1, (list.size() + rows() - 1) / rows());
@@ -47,7 +49,7 @@ public class StoryScreen extends Screen {
         int lx = x + 86;
         for (int i = 0; i < rows() && page * rows() + i < list.size(); i++) {
             Missions.Mission m = list.get(page * rows() + i);
-            button(m.title(), lx, 30 + i * 22, listWidth(), () -> {
+            button(m == selected ? "» " + m.title() : m.title(), lx, 30 + i * 22, listWidth(), () -> {
                 selected = m;
                 rebuildWidgets();
             });
@@ -57,7 +59,7 @@ public class StoryScreen extends Screen {
         button(">", lx + listWidth() - 30, by, 30, () -> { page++; selected = null; rebuildWidgets(); });
 
         int dx = lx + listWidth() + 6;
-        button("▶ Jouer", dx, by, listWidth() - 6, () -> send(selected.num()));
+        button(tab == 4 ? "Appliquer" : "▶ Jouer", dx, by, listWidth() - 6, () -> send(selected.num()));
     }
 
     private void button(String label, int x, int y, int w, Runnable action) {
@@ -79,7 +81,8 @@ public class StoryScreen extends Screen {
         super.renderBackground(g, mouseX, mouseY, delta);
         int x = left();
         int bottom = 56 + rows() * 22;
-        g.fill(x, 8, x + panelWidth(), bottom, 0xE0101A1F);
+        g.fillGradient(x, 8, x + panelWidth(), bottom, 0xF0142730, 0xF00A1014);
+        g.fill(x + 86 + listWidth() + 2, 28, x + panelWidth() - 4, 28 + rows() * 22, 0x502FD3B5);
         g.fill(x, 8, x + panelWidth(), 11, 0xFF2FD3B5);
         g.fill(x + 83, 26, x + 84, bottom - 4, 0x802FD3B5);
     }
@@ -88,7 +91,19 @@ public class StoryScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         int x = left();
-        g.drawString(font, "UNSTABLE STORY", x + 6, 16, 0xFF2FD3B5, true);
+        g.drawString(font, "UNSTABLE STORY", x + 26, 16, 0xFFFFFFFF, true);
+        var icon = switch (tab) {
+            case 0 -> Items.NETHERITE_SWORD;
+            case 1 -> Items.WRITABLE_BOOK;
+            case 2 -> Items.MACE;
+            case 3 -> Items.FILLED_MAP;
+            default -> Items.REDSTONE;
+        };
+        g.renderItem(new ItemStack(icon), x + 6, 12);
+        long count = Missions.ALL.stream().filter(m -> m.tab() == tab).count();
+        int pages = Math.max(1, (int) ((count + rows() - 1) / rows()));
+        String label = (page + 1) + " / " + pages;
+        g.drawString(font, label, x + 86 + listWidth() / 2 - font.width(label) / 2, 38 + rows() * 22, 0xFF9FB4BA, false);
         if (selected == null) return;
         int dx = x + 86 + listWidth() + 6;
         int y = 32;
