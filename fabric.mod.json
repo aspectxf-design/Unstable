@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "unstable_story",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "name": "Unstable Story",
-  "description": "l’Unstable SMP, fficiel.",
+  "description": "Adaptation scénarisée non officielle de l'Unstable SMP.",
   "license": "All-Rights-Reserved",
   "environment": "*",
   "depends": {
@@ -20,9 +20,6 @@
     ],
     "client": [
       "unstable.story.UnstableStoryClient"
-    ]
-  }
-}table.story.UnstableStoryClient"
     ]
   }
 }
