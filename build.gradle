@@ -1,0 +1,23 @@
+plugins { id 'fabric-loom' version "${loom_version}" }
+version = '0.19.0'
+base { archivesName = 'UnstableStory' }
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+// Tous les fichiers sont à la racine du dépôt
+def javaFiles = tasks.register('javaFiles', Sync) {
+    from('UnstableStory.java', 'UnstableStoryClient.java', 'StoryScreen.java', 'Missions.java')
+    into layout.buildDirectory.dir('gen/java')
+}
+sourceSets.main.java.setSrcDirs([javaFiles])
+sourceSets.main.resources.setSrcDirs([])
+processResources {
+    from(zipTree('resources.zip'))
+    from('fabric.mod.json')
+}

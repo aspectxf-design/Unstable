@@ -1,0 +1,110 @@
+package unstable.story;
+
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** Écran principal : onglets à gauche, liste au centre, fiche à droite. Tout se touche au doigt. */
+public class StoryScreen extends Screen {
+    private static final String[] TABS = {"Campagnes", "Épisodes", "Duels", "Carte"};
+    private static int tab = 0;
+    private static int page = 0;
+    private static Missions.Mission selected;
+
+    public StoryScreen() {
+        super(Component.literal("Unstable Story"));
+    }
+
+    private int left() { return Math.max(4, width / 2 - 210); }
+    private int panelWidth() { return Math.min(420, width - 8); }
+    private int listWidth() { return (panelWidth() - 90) / 2; }
+    private int rows() { return Math.max(3, (height - 90) / 22); }
+
+    @Override
+    protected void init() {
+        int x = left();
+        for (int i = 0; i < TABS.length; i++) {
+            int t = i;
+            Button b = Button.builder(Component.literal(TABS[i]), btn -> {
+                tab = t;
+                page = 0;
+                selected = null;
+                rebuildWidgets();
+            }).bounds(x + 4, 30 + i * 22, 76, 20).build();
+            b.active = tab != i;
+            addRenderableWidget(b);
+        }
+        button("Archives", x + 4, 30 + 4 * 22, 76, () -> command("story archives"));
+        button("Arrêter", x + 4, 30 + 5 * 22, 76, () -> send(999));
+
+        List<Missions.Mission> list = Missions.ALL.stream().filter(m -> m.tab() == tab).toList();
+        int pages = Math.max(1, (list.size() + rows() - 1) / rows());
+        page = Math.floorMod(page, pages);
+        if (selected == null) selected = list.get(page * rows());
+
+        int lx = x + 86;
+        for (int i = 0; i < rows() && page * rows() + i < list.size(); i++) {
+            Missions.Mission m = list.get(page * rows() + i);
+            button(m.title(), lx, 30 + i * 22, listWidth(), () -> {
+                selected = m;
+                rebuildWidgets();
+            });
+        }
+        int by = 32 + rows() * 22;
+        button("<", lx, by, 30, () -> { page--; selected = null; rebuildWidgets(); });
+        button(">", lx + listWidth() - 30, by, 30, () -> { page++; selected = null; rebuildWidgets(); });
+
+        int dx = lx + listWidth() + 6;
+        button("▶ Jouer", dx, by, listWidth() - 6, () -> send(selected.num()));
+    }
+
+    private void button(String label, int x, int y, int w, Runnable action) {
+        addRenderableWidget(Button.builder(Component.literal(label), b -> action.run()).bounds(x, y, w, 20).build());
+    }
+
+    private void send(int value) {
+        command("trigger rg_menu set " + value);
+    }
+
+    private void command(String command) {
+        if (minecraft.player == null) return;
+        onClose();
+        minecraft.player.connection.sendCommand(command);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        super.renderBackground(g, mouseX, mouseY, delta);
+        int x = left();
+        int bottom = 56 + rows() * 22;
+        g.fill(x, 8, x + panelWidth(), bottom, 0xE0101A1F);
+        g.fill(x, 8, x + panelWidth(), 11, 0xFF2FD3B5);
+        g.fill(x + 83, 26, x + 84, bottom - 4, 0x802FD3B5);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        super.render(g, mouseX, mouseY, delta);
+        int x = left();
+        g.drawString(font, "UNSTABLE STORY", x + 6, 16, 0xFF2FD3B5, true);
+        if (selected == null) return;
+        int dx = x + 86 + listWidth() + 6;
+        int y = 32;
+        for (var line : font.split(Component.literal(selected.title()), listWidth() - 6)) {
+            g.drawString(font, line, dx, y, 0xFFFFD36A, true);
+            y += 11;
+        }
+        y += 6;
+        for (var line : font.split(Component.literal(selected.info()), listWidth() - 6)) {
+            g.drawString(font, line, dx, y, 0xFFE0E6E8, false);
+            y += 11;
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}
