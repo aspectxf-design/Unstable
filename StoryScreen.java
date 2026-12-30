@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 
 /** Écran principal : onglets à gauche, liste au centre, fiche à droite. Tout se touche au doigt. */
 public class StoryScreen extends Screen {
-    private static final String[] TABS = {"Campagnes", "Épisodes", "Duels", "Carte", "Perfs"};
+    private static final String[] TABS = {"Campagnes", "Épisodes", "Duels", "Carte", "Perfs", "Originales"};
     private static int tab = 0;
     private static int page = 0;
     private static Missions.Mission selected;
@@ -34,12 +34,12 @@ public class StoryScreen extends Screen {
                 page = 0;
                 selected = null;
                 rebuildWidgets();
-            }).bounds(x + 4, 30 + i * 22, 76, 20).build();
+            }).bounds(x + 4, 30 + i * 20, 76, 20).build();
             b.active = tab != i;
             addRenderableWidget(b);
         }
-        button("Archives", x + 4, 30 + 5 * 22, 76, () -> command("story archives"));
-        button("Arrêter", x + 4, 30 + 6 * 22, 76, () -> send(999));
+        button("Archives", x + 4, 30 + 6 * 20, 76, () -> command("story archives"));
+        button("Arrêter", x + 4, 30 + 7 * 20, 76, () -> send(999));
 
         List<Missions.Mission> list = Missions.ALL.stream().filter(m -> m.tab() == tab).toList();
         int pages = Math.max(1, (list.size() + rows() - 1) / rows());
@@ -97,7 +97,8 @@ public class StoryScreen extends Screen {
             case 1 -> Items.WRITABLE_BOOK;
             case 2 -> Items.MACE;
             case 3 -> Items.FILLED_MAP;
-            default -> Items.REDSTONE;
+            case 4 -> Items.REDSTONE;
+            default -> Items.AMETHYST_SHARD;
         };
         g.renderItem(new ItemStack(icon), x + 6, 12);
         long count = Missions.ALL.stream().filter(m -> m.tab() == tab).count();

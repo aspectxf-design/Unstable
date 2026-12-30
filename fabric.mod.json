@@ -3,7 +3,7 @@
   "id": "unstable_story",
   "version": "0.21.0",
   "name": "Unstable Story",
-  "description": "Adaptation scénarisée non officielle de l'Unstable SMP.",
+  "description": "Mode histoire fan de l’Unstable SMP, non officiel. Fait avec Claude.",
   "license": "All-Rights-Reserved",
   "environment": "*",
   "depends": {

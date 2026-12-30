@@ -7,6 +7,11 @@ public final class Missions {
     public record Mission(int tab, int num, String title, String info) {}
 
     public static final List<Mission> ALL = List.of(
+        new Mission(5, 1101, "Le signal perdu", "Histoire originale. Une balise, un éclaireur, puis une embuscade."),
+        new Mission(5, 1102, "Les cristaux enfouis", "Histoire originale. Récupère les cristaux avant leur gardien."),
+        new Mission(5, 1103, "La porte du Null", "Histoire originale. Des portails s’ouvrent : survis. Très lourd pour un téléphone."),
+        new Mission(5, 1104, "Le collectionneur", "Histoire originale. Un marché qui tourne mal."),
+        new Mission(5, 1105, "Le prisonnier du manoir", "Histoire originale. Brise les barreaux et fais sortir le prisonnier."),
         new Mission(4, 997, "Mode FPS", "Moins de chunks actifs autour des bots et pas de promenades. Activé au chargement du monde."),
         new Mission(4, 998, "Réglages normaux", "Remet les réglages habituels de Vexbot."),
         new Mission(1, 995, "Épisode 18 · La ville corrompue", "Parrot : le casse raté, les mines de Reddoons, LuigiToan et l'évasion. D'après le wiki fan."),
