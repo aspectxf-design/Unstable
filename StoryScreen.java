@@ -59,6 +59,7 @@ public class StoryScreen extends Screen {
         button(">", lx + listWidth() - 30, by, 30, () -> { page++; selected = null; rebuildWidgets(); });
 
         int dx = lx + listWidth() + 6;
+        button("Kits / Liberté", x + panelWidth() - 94, 10, 90, () -> command("story"));
         button(tab == 4 ? "Appliquer" : "▶ Jouer", dx, by, listWidth() - 6, () -> send(selected.num()));
     }
 
@@ -91,7 +92,7 @@ public class StoryScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         int x = left();
-        g.drawString(font, "UNSTABLE STORY v0.23", x + 26, 16, 0xFFFFFFFF, true);
+        g.drawString(font, "UNSTABLE STORY v0.24", x + 26, 16, 0xFFFFFFFF, true);
         var icon = switch (tab) {
             case 0 -> Items.NETHERITE_SWORD;
             case 1 -> Items.WRITABLE_BOOK;
