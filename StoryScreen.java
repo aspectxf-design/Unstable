@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 
 /** Écran principal : onglets à gauche, liste au centre, fiche à droite. Tout se touche au doigt. */
 public class StoryScreen extends Screen {
-    private static final String[] TABS = {"Campagnes", "Épisodes", "Duels", "Carte", "Perfs", "Originales"};
+    private static final String[] TABS = {"Campagnes", "Épisodes", "Duels", "Carte", "Perfs", "Originales", "Aventures"};
     private static int tab = 0;
     private static int page = 0;
     private static Missions.Mission selected;
@@ -22,7 +22,7 @@ public class StoryScreen extends Screen {
     private int left() { return Math.max(4, width / 2 - 210); }
     private int panelWidth() { return Math.min(420, width - 8); }
     private int listWidth() { return (panelWidth() - 90) / 2; }
-    private int rows() { return Math.max(6, (height - 70) / 22); }
+    private int rows() { return Math.max(7, (height - 70) / 22); }
 
     @Override
     protected void init() {
@@ -34,12 +34,12 @@ public class StoryScreen extends Screen {
                 page = 0;
                 selected = null;
                 rebuildWidgets();
-            }).bounds(x + 4, 30 + i * 20, 76, 20).build();
+            }).bounds(x + 4, 30 + i * 18, 76, 18).build();
             b.active = tab != i;
             addRenderableWidget(b);
         }
-        button("Archives", x + 4, 30 + 6 * 20, 76, () -> command("story archives"));
-        button("Arrêter", x + 4, 30 + 7 * 20, 76, () -> send(999));
+        button("Archives", x + 4, 30 + 7 * 18, 76, () -> command("story archives"));
+        button("Arrêter", x + 4, 30 + 8 * 18, 76, () -> send(999));
 
         List<Missions.Mission> list = Missions.ALL.stream().filter(m -> m.tab() == tab).toList();
         int pages = Math.max(1, (list.size() + rows() - 1) / rows());
@@ -63,7 +63,7 @@ public class StoryScreen extends Screen {
     }
 
     private void button(String label, int x, int y, int w, Runnable action) {
-        addRenderableWidget(Button.builder(Component.literal(label), b -> action.run()).bounds(x, y, w, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(label), b -> action.run()).bounds(x, y, w, 18).build());
     }
 
     private void send(int value) {
@@ -91,14 +91,15 @@ public class StoryScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         int x = left();
-        g.drawString(font, "UNSTABLE STORY", x + 26, 16, 0xFFFFFFFF, true);
+        g.drawString(font, "UNSTABLE STORY v0.23", x + 26, 16, 0xFFFFFFFF, true);
         var icon = switch (tab) {
             case 0 -> Items.NETHERITE_SWORD;
             case 1 -> Items.WRITABLE_BOOK;
             case 2 -> Items.MACE;
             case 3 -> Items.FILLED_MAP;
             case 4 -> Items.REDSTONE;
-            default -> Items.AMETHYST_SHARD;
+            case 5 -> Items.AMETHYST_SHARD;
+            default -> Items.DIAMOND_PICKAXE;
         };
         g.renderItem(new ItemStack(icon), x + 6, 12);
         long count = Missions.ALL.stream().filter(m -> m.tab() == tab).count();
