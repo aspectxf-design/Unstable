@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 
 /** Écran principal : onglets à gauche, liste au centre, fiche à droite. Tout se touche au doigt. */
 public class StoryScreen extends Screen {
-    private static final String[] TABS = {"Campagnes", "Épisodes", "Duels", "Carte", "Perfs", "Originales", "Aventures"};
+    private static final String[] TABS = {"Campagnes", "Épisodes", "Duels", "Carte", "Perfs", "Originales", "Aventures", "Arcs"};
     private static int tab = 0;
     private static int page = 0;
     private static Missions.Mission selected;
@@ -38,8 +38,8 @@ public class StoryScreen extends Screen {
             b.active = tab != i;
             addRenderableWidget(b);
         }
-        button("Archives", x + 4, 30 + 7 * 18, 76, () -> command("story archives"));
-        button("Arrêter", x + 4, 30 + 8 * 18, 76, () -> send(999));
+        button("Archives", x + 4, 30 + 8 * 18, 76, () -> command("story archives"));
+        button("Arrêter", x + 4, 30 + 9 * 18, 76, () -> send(999));
 
         List<Missions.Mission> list = Missions.ALL.stream().filter(m -> m.tab() == tab).toList();
         int pages = Math.max(1, (list.size() + rows() - 1) / rows());
@@ -60,7 +60,7 @@ public class StoryScreen extends Screen {
 
         int dx = lx + listWidth() + 6;
         button("Kits / Liberté", x + panelWidth() - 94, 10, 90, () -> command("story"));
-        button(tab == 4 ? "Appliquer" : "▶ Jouer", dx, by, listWidth() - 6, () -> send(selected.num()));
+        button(tab == 4 ? "Appliquer" : tab == 7 && selected.num() >= 3000 ? "Ouvrir" : "▶ Jouer", dx, by, listWidth() - 6, () -> send(selected.num()));
     }
 
     private void button(String label, int x, int y, int w, Runnable action) {
@@ -92,7 +92,7 @@ public class StoryScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         int x = left();
-        g.drawString(font, "UNSTABLE STORY v0.24", x + 26, 16, 0xFFFFFFFF, true);
+        g.drawString(font, "UNSTABLE STORY v0.28", x + 26, 16, 0xFFFFFFFF, true);
         var icon = switch (tab) {
             case 0 -> Items.NETHERITE_SWORD;
             case 1 -> Items.WRITABLE_BOOK;
@@ -100,6 +100,7 @@ public class StoryScreen extends Screen {
             case 3 -> Items.FILLED_MAP;
             case 4 -> Items.REDSTONE;
             case 5 -> Items.AMETHYST_SHARD;
+            case 7 -> Items.BOOKSHELF;
             default -> Items.DIAMOND_PICKAXE;
         };
         g.renderItem(new ItemStack(icon), x + 6, 12);
